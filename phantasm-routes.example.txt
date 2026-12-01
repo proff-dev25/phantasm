@@ -1,0 +1,6 @@
+# One path OR full URL per line. Lines starting with # are ignored.
+# Relative paths use the base URL from the top Workspace field / CLI base arg.
+
+/
+/clients
+/cr/whatsapp-ads?period=today

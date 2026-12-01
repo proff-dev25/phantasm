@@ -1,0 +1,90 @@
+name: Phantasm hydration audit
+description: Audit SSR↔client DOM hydration mismatches with Phantasm (Playwright)
+author: Anik Paul
+branding:
+  icon: eye
+  color: green
+
+inputs:
+  url:
+    description: Absolute URL to audit (required unless routes-file is set)
+    required: false
+    default: ''
+  routes-file:
+    description: Optional routes file (one path/URL per line); url is the base origin for relative paths
+    required: false
+    default: ''
+  profile:
+    description: next | react | strict | shell | vue | remix
+    required: false
+    default: next
+  project-path:
+    description: App root for TS hazard scan + source hints (relative to workspace)
+    required: false
+    default: '.'
+  storage-state:
+    description: Optional Playwright storageState JSON path (relative to workspace)
+    required: false
+    default: ''
+  baseline:
+    description: Optional baseline allowlist JSON path (relative to workspace)
+    required: false
+    default: ''
+  out-dir:
+    description: Artifact output directory (relative to workspace)
+    required: false
+    default: phantasm-out
+
+runs:
+  using: composite
+  steps:
+    - name: Install Phantasm
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: |
+        npm ci
+        npm run build
+        npx playwright install --with-deps chromium
+
+    - name: Run audit
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        set -euo pipefail
+        PHANTASM_BIN="${{ github.action_path }}/../dist/cli.js"
+        OUT="${{ inputs.out-dir }}"
+        mkdir -p "$OUT"
+        EXTRA=()
+        if [ -n "${{ inputs.storage-state }}" ]; then
+          EXTRA+=(--storage-state "${{ github.workspace }}/${{ inputs.storage-state }}")
+        fi
+        if [ -n "${{ inputs.baseline }}" ]; then
+          EXTRA+=(--baseline "${{ github.workspace }}/${{ inputs.baseline }}")
+        fi
+        CWD="${{ github.workspace }}/${{ inputs.project-path }}"
+        if [ -n "${{ inputs.routes-file }}" ]; then
+          node "$PHANTASM_BIN" routes "${{ inputs.url }}" \
+            -f "${{ github.workspace }}/${{ inputs.routes-file }}" \
+            --profile "${{ inputs.profile }}" \
+            -C "$CWD" \
+            -o "$OUT" \
+            "${EXTRA[@]}"
+        else
+          if [ -z "${{ inputs.url }}" ]; then
+            echo "::error::Provide url or routes-file"
+            exit 2
+          fi
+          node "$PHANTASM_BIN" audit "${{ inputs.url }}" \
+            --profile "${{ inputs.profile }}" \
+            -C "$CWD" \
+            -o "$OUT" \
+            "${EXTRA[@]}"
+        fi
+
+    - name: Upload artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: phantasm-report
+        path: ${{ inputs.out-dir }}
+        if-no-files-found: ignore

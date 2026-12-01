@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Phantasm fixture — Shadow DOM</title>
+    <style>
+      body {
+        font-family: Georgia, serif;
+        margin: 2rem;
+        background: #0f1412;
+        color: #f7faf8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1 data-testid="title">Shadow DOM fixture</h1>
+      <!-- Declarative open shadow on SSR -->
+      <my-card>
+        <template shadowrootmode="open">
+          <p id="shadow-label">SSR shadow text</p>
+        </template>
+      </my-card>
+      <!-- Host that only gets a shadow root on the client -->
+      <div id="client-only-host"></div>
+    </div>
+    <script src="./shadow-hydrate.js"></script>
+  </body>
+</html>

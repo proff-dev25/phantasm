@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Demo clean (PASS)
+        run: npm run demo -- --clean
+
+      - name: Demo shadow (expect FAIL)
+        run: |
+          set +e
+          npm run demo -- --shadow
+          code=$?
+          set -e
+          # Intentional mismatches → exit 1; treat that as success for CI.
+          if [ "$code" -eq 1 ]; then
+            echo "Shadow demo failed as expected"
+            exit 0
+          fi
+          echo "Expected exit 1 from shadow demo, got $code"
+          exit 1

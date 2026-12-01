@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Phantasm fixture — clean (no mismatch)</title>
+    <style>
+      body {
+        font-family: Georgia, serif;
+        margin: 2rem;
+        background: #0f1412;
+        color: #f7faf8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1 data-testid="title">Clean page</h1>
+      <p id="greeting">Stable content</p>
+      <p class="badge" data-testid="env">static</p>
+    </div>
+    <!-- No client mutations — SSR HTML matches post-load DOM. -->
+  </body>
+</html>

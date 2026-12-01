@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Phantasm fixture — intentional hydration mismatch</title>
+    <style>
+      body {
+        font-family: Georgia, serif;
+        margin: 2rem;
+        background: #0f1412;
+        color: #f7faf8;
+      }
+      #app {
+        max-width: 40rem;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.15rem 0.5rem;
+        border: 1px solid #2c3a33;
+        border-radius: 4px;
+        color: #b7c9bf;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1 data-testid="title">Phantasm fixture</h1>
+      <p id="greeting">Hello from SSR</p>
+      <p class="badge" data-testid="env">server</p>
+      <ul data-testid="list">
+        <li>alpha</li>
+        <li>beta</li>
+      </ul>
+    </div>
+    <!-- Client script mutates the DOM after parse — simulates a bad hydration. -->
+    <script src="./hydrate.js"></script>
+  </body>
+</html>

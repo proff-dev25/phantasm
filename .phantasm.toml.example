@@ -1,0 +1,27 @@
+settle_ms = 750
+timeout_ms = 30000
+out_dir = "."
+profile = "next"           # next | react | strict | shell | vue | remix
+include_shadow = true
+
+# Auth for login-gated pages (Phantasm does not fill login forms):
+# storage_state = "./phantasm-auth.json"
+# cookie = "session=…; token=…"
+# header_Authorization = "Bearer …"
+
+# Allowlist known mismatches (create with --update-baseline):
+# baseline = "./phantasm-baseline.json"
+
+# Optional default routes for docs / tooling:
+# routes =
+#   - "/"
+#   - "/clients"
+
+ignore_attrs =
+  - "style"
+  - "data-reactroot"
+
+ignore_selectors =
+  - "script"
+  - "style"
+  - "noscript"
