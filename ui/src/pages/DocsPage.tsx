@@ -143,9 +143,17 @@ phantasm audit http://127.0.0.1:3000/dashboard \\
             <li>
               Multi-route:{' '}
               <code>{`phantasm routes http://127.0.0.1:3000 --list "/,/clients,/about" --profile shell -o ./out`}</code>
+              {' '}
+              (see <code>phantasm-routes.example.txt</code>)
             </li>
             <li>
-              Watch: <code>phantasm watch http://127.0.0.1:3000/ --interval 8000</code>
+              Watch: <code>phantasm watch http://127.0.0.1:3000/ --interval 8000 --profile next -C .</code>
+            </li>
+            <li>
+              TS hazards (no browser): <code>phantasm scan-src /path/to/app</code>
+            </li>
+            <li>
+              Environment check: <code>phantasm doctor</code> (config + Playwright Chromium readiness)
             </li>
             <li>
               Exit codes: <code>0</code> pass · <code>1</code> actionable fail · <code>2</code> tool error
@@ -248,18 +256,24 @@ phantasm routes 'https://crm-console-web-test.up.railway.app' \\
             <code>settle_ms</code>, <code>profile</code>, <code>baseline</code>, <code>routes</code>, auth headers.
           </p>
           <p>
-            GitHub Action: add the composite under <code>action/</code>, start the app in the job, then run Phantasm
-            against <code>http://127.0.0.1:…</code>.
+            GitHub Action: use the composite at <code>action/action.yml</code> (path{' '}
+            <code>./phantasm/action</code> or wherever this repo is checked out). Start the app in the job, then run
+            Phantasm against <code>http://127.0.0.1:…</code>.
           </p>
           <pre>{`# .github/workflows/phantasm.yml
 # - start your app
-# - uses: ./phantasm/action   # or path to checkout
+# - uses: ./phantasm/action   # or path to checkout (action/action.yml)
 #   with:
 #     url: http://127.0.0.1:3000/
 #     profile: shell
 #     project-path: .
 #     baseline: phantasm-baseline.json
-#     routes-file: phantasm-routes.txt`}</pre>
+#     routes-file: phantasm-routes.txt   # optional`}</pre>
+          <p>Manual CI sketch (without the composite Action):</p>
+          <pre>{`npx playwright install --with-deps chromium
+# start your app, then:
+phantasm audit http://127.0.0.1:3000/ --profile shell -C . -o artifacts --baseline ./phantasm-baseline.json
+# upload artifacts/phantasm-report.sarif`}</pre>
         </Step>
       </section>
 
@@ -292,6 +306,20 @@ phantasm routes 'https://crm-console-web-test.up.railway.app' \\
             <h3>Source hints &amp; watch</h3>
             <p className="body-text tight">
               Best-effort file:line when <code>-C</code> / project path is set. CLI watch re-audits while you develop.
+            </p>
+          </li>
+          <li className="card stack">
+            <h3>TypeScript hazard scan</h3>
+            <p className="body-text tight">
+              <code>phantasm scan-src</code> finds <code>Date.now</code>, <code>Math.random</code>,{' '}
+              <code>typeof window</code>, <code>localStorage</code>, and locale hazards without a browser. Use{' '}
+              <code>phantasm doctor</code> to verify config + Chromium.
+            </p>
+          </li>
+          <li className="card stack">
+            <h3>GitHub Action</h3>
+            <p className="body-text tight">
+              Composite at <code>action/action.yml</code> for any repo’s CI — same audit engine as the CLI.
             </p>
           </li>
           <li className="card stack">
@@ -339,6 +367,10 @@ phantasm routes 'https://crm-console-web-test.up.railway.app' \\
                 <td>Auth session</td>
               </tr>
               <tr>
+                <td>--header Name=value</td>
+                <td>Extra header (repeatable)</td>
+              </tr>
+              <tr>
                 <td>--baseline / --update-baseline</td>
                 <td>Allowlist known diffs</td>
               </tr>
@@ -354,10 +386,16 @@ phantasm routes 'https://crm-console-web-test.up.railway.app' \\
           <li>
             <code>npm run demo</code> fails intentionally; <code>--clean</code> passes
           </li>
+          <li>
+            <code>phantasm doctor</code> reports Playwright Chromium ok
+          </li>
           <li>Workspace audit against a running app URL returns PASS/FAIL</li>
           <li>Auth: Open login browser → Save session → re-audit protected route</li>
           <li>Remembered issues hide known diffs on later runs</li>
           <li>Multi-route textarea audits listed paths</li>
+          <li>
+            <code>phantasm scan-src</code> runs against a project path
+          </li>
         </ul>
       </section>
 
